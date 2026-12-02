@@ -3,6 +3,7 @@ import { getRepository } from "@/lib/data/repository";
 import { DEMO_PRICES } from "@/lib/data/seed";
 import { pricePer25gCarbs, formatEur } from "@/lib/calc/metrics";
 import { Shell } from "@/components/Chrome";
+import { Hero3D } from "@/components/hero/Hero3D";
 
 export default async function Home() {
   const repo = getRepository();
@@ -16,9 +17,14 @@ export default async function Home() {
 
   return (
     <Shell>
-      <section className="px-5 pt-14 pb-10 border-b border-ink">
-        <h1 className="text-6xl md:text-8xl leading-[0.95] max-w-3xl">Was kostet dein Carb?</h1>
-        <p className="mt-6 max-w-md">Preis pro 25 g Kohlenhydrate, Nährwerte und Herkunft von Sporternährung im direkten Vergleich.</p>
+      <section className="grid md:grid-cols-[1.35fr_1fr] border-b border-ink">
+        <div className="px-5 pt-14 pb-10 md:pt-24 md:pb-16">
+          <h1 className="text-6xl md:text-8xl lg:text-9xl leading-[0.92] max-w-3xl">Was kostet dein Carb?</h1>
+          <p className="mt-6 max-w-md">Preis pro 25 g Kohlenhydrate, Nährwerte und Herkunft von Sporternährung im direkten Vergleich.</p>
+        </div>
+        <div className="h-72 md:h-auto md:min-h-[460px] border-t md:border-t-0 md:border-l border-ink">
+          <Hero3D />
+        </div>
       </section>
       <section className="grid md:grid-cols-[1fr_2fr]">
         <ul className="border-b md:border-b-0 md:border-r border-ink" aria-label="Kategorien">

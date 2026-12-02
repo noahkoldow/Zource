@@ -17,8 +17,8 @@ export function FootBar() {
         <Link href="/scan" className="min-h-14 flex items-center justify-center row-active">Scan</Link>
       </nav>
       <p className="px-5 py-3 text-xs">
-        Phase 2 · Alle Produkte und Preise sind erfundene Demo-Daten. Links zu Händlern sind Werbung (Affiliate), sobald vorhanden.
-        {" "}Daten von Open Food Facts (ODbL), sobald importiert.
+        Produkte mit Quelle „Demo“ sind erfundene Beispieldaten. Gescannte Produkte stammen von Open Food Facts (ODbL).
+        {" "}Links zu Händlern sind Werbung (Affiliate), sobald vorhanden.
       </p>
     </footer>
   );
@@ -26,7 +26,7 @@ export function FootBar() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-5xl border-x border-ink min-h-screen flex flex-col">
+    <div className="mx-auto max-w-6xl border-x border-ink min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 flex flex-col">{children}</main>
       <FootBar />

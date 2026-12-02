@@ -83,12 +83,17 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
       </form>
 
       <section aria-labelledby="tab" className="overflow-x-auto border-b border-ink">
-        <h2 id="tab" className="sr-only">Vergleichstabelle</h2>
+        <h2 id="tab" className="px-5 pt-5 text-3xl">Gesamt-Matrix</h2>
+        <p className="px-5 pb-3 text-xs">Alle Parameter der gewählten Produkte je Portion. „–“ = keine Angabe in der Quelle. Violett = eindeutiger Bestwert.</p>
         <table className="w-full text-sm num">
           <thead>
             <tr>
               <th scope="col" className="px-5 py-3 text-left border-b border-ink">Je Portion</th>
               {products.map((p) => <th key={p.id} scope="col" className="px-3 py-3 text-left border-b border-l border-ink serif text-2xl font-normal min-w-36">{p.name}</th>)}
+            </tr>
+            <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Marke</th>
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.brand}</td>)}
             </tr>
             <tr>
               <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Stärken</th>
@@ -100,6 +105,18 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Packungspreis</th>
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink whitespace-nowrap">{prices[p.id] == null ? "–" : <>{fmt(prices[p.id], 2)} <span className="text-xs">€ · {priceSource[p.id] === "demo" ? "Demo" : "eigen"}</span></>}</td>)}
+            </tr>
+            <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Portionsgröße</th>
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink whitespace-nowrap">{fmt(p.servingSizeG)} <span className="text-xs">g</span></td>)}
+            </tr>
+            <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Portionen je Packung</th>
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.servingsPerPack}</td>)}
+            </tr>
             {rows.map(({ r, vals }) => {
               const bi = bestIndex(vals, r.better);
               return (
@@ -126,8 +143,12 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.ingredientOrigins.length ? p.ingredientOrigins.map((o) => `${o.ingredient}: ${o.origin}`).join("; ") : "keine Angabe"}</td>)}
             </tr>
             <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Datenvollständigkeit</th>
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{Math.round(p.completeness * 100)} %{p.completeness < 0.75 && <span className="text-xs"> · unvollständig</span>}</td>)}
+            </tr>
+            <tr>
               <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Quelle · Stand</th>
-              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink text-xs">{p.source === "demo" ? "Demo (erfunden)" : p.source} · {p.updatedAt.slice(0, 10)}</td>)}
+              {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink text-xs">{p.source === "demo" ? "Demo (erfunden)" : p.source === "open_food_facts" ? "Open Food Facts (ODbL)" : p.source} · {p.updatedAt.slice(0, 10)}</td>)}
             </tr>
           </tbody>
         </table>

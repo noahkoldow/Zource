@@ -12,11 +12,17 @@ export interface Repository {
   getProduct(id: string): Promise<Product | null>;
   findByEan(ean: string): Promise<Product | null>;
   upsertProduct(p: Product): Promise<Product>;
+  /** "Produkt melden": unbekannte Codes festhalten. */
+  addReport(r: MissingReport): Promise<void>;
+  listReports(): Promise<MissingReport[]>;
 }
+
+export type MissingReport = { ean: string; createdAt: string };
 
 export class MemoryRepository implements Repository {
   private cats = new Map<string, Category>();
   private prods = new Map<string, Product>();
+  private reports: MissingReport[] = [];
 
   constructor(categories: Category[] = CATEGORIES, products: Product[] = PRODUCTS) {
     categories.forEach((c) => this.cats.set(c.slug, CategorySchema.parse(c)));
@@ -41,9 +47,11 @@ export class MemoryRepository implements Repository {
     this.prods.set(v.id, v);
     return v;
   }
+  async addReport(r: MissingReport) { if (!this.reports.some((x) => x.ean === r.ean)) this.reports.push(r); }
+  async listReports() { return [...this.reports]; }
 }
 
-let instance: Repository | null = null;
+const g = globalThis as unknown as { __zourceRepo?: Repository };
 export function getRepository(): Repository {
-  return (instance ??= new MemoryRepository());
+  return (g.__zourceRepo ??= new MemoryRepository());
 }
