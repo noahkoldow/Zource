@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --bone: #ece8df;
+  --ink: #0e0e0c;
+  --violet: #5b2ee0;
+  --hair: 1px solid var(--ink);
+}
+
+@theme inline {
+  --color-bone: var(--bone);
+  --color-ink: var(--ink);
+  --color-violet: var(--violet);
+  --font-serif: var(--font-instrument-serif);
+  --font-mono: var(--font-jetbrains-mono);
+  --radius-*: initial;
+}
+
+* { border-radius: 0; }
+
+html { background: var(--bone); color: var(--ink); }
+body { font-family: var(--font-mono), ui-monospace, monospace; font-size: 14px; line-height: 1.5; }
+
+h1, h2, h3, .serif { font-family: var(--font-serif), Georgia, serif; font-weight: 400; }
+.wordmark { font-family: var(--font-serif), Georgia, serif; font-style: italic; }
+.num { font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
+
+/* Violett nur als Marker für Bestwerte und Hauptbuttons */
+.best { background: var(--violet); color: var(--bone); padding: 0 .35em; }
+.btn-primary { background: var(--violet); color: var(--bone); min-height: 44px; min-width: 44px; padding: 0 1.25rem; border: 1px solid var(--violet); }
+.btn-ghost { background: transparent; color: var(--ink); min-height: 44px; min-width: 44px; padding: 0 1.25rem; border: var(--hair); }
+.row-active { background: var(--ink); color: var(--bone); }
+
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
