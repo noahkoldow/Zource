@@ -7,6 +7,7 @@ import { PriceSchema } from "@/lib/types";
 import { readWishlist, removeFromWishlist, addToWishlist, type WishItem } from "@/lib/wishlist";
 import { formatEur, pricePer25gCarbs } from "@/lib/calc/metrics";
 import { AFFILIATE_REL, redirectHref } from "@/lib/affiliate";
+import { imageProxy } from "@/lib/image";
 
 export function Wishlist() {
   const [items, setItems] = useState<WishItem[] | null>(null);
@@ -49,8 +50,12 @@ export function Wishlist() {
           const p = products[it.id];
           return (
             <li key={it.id} className="border-b border-ink px-5 py-4 flex flex-col gap-3">
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="serif text-3xl">{p?.name ?? "Produkt wird geladen …"}</span>
+              <div className="flex items-start justify-between gap-4">
+                {p?.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imageProxy(p.imageUrl)} alt="" className="h-20 w-20 shrink-0 object-contain border border-ink bg-white" />
+                )}
+                <span className="serif text-3xl flex-1">{p?.name ?? "Produkt wird geladen …"}</span>
                 {p && <span className="num text-xs">{p.brand}</span>}
               </div>
               {p && (

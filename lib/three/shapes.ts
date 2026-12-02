@@ -98,3 +98,18 @@ export function toonGradient(): THREE.DataTexture {
   t.needsUpdate = true;
   return t;
 }
+
+/** Namensschild als Textur (kein DOM-Overlay nötig). */
+export function nameTexture(name: string): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 200;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#ece8df"; g.fillRect(0, 0, 1024, 200);
+  g.strokeStyle = "#0e0e0c"; g.lineWidth = 6; g.strokeRect(3, 3, 1018, 194);
+  g.fillStyle = "#0e0e0c"; g.font = "56px monospace"; g.textBaseline = "middle"; g.textAlign = "center";
+  let t = name;
+  while (g.measureText(t).width > 960 && t.length > 4) t = t.slice(0, -2);
+  g.fillText(t === name ? t : t + "…", 512, 104);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

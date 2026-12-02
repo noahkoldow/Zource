@@ -1,75 +1,60 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Edges, OrbitControls } from "@react-three/drei";
+import { useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { barGeometry, bottleGeometry, pouchGeometry } from "@/lib/three/shapes";
+import type { Kind } from "@/lib/three/shapes";
+import { BONE, Figure, INK, VIOLET, useGrad, type Photo } from "./Figure";
 
-const INK = "#0e0e0c", BONE = "#ece8df", VIOLET = "#5b2ee0";
+type Spec = { kind: Kind; color: string; edge: string; pos: [number, number, number]; rot: [number, number, number]; scale: number; photo?: boolean; phase: number };
 
-/** Harte Schattierung in 3 Stufen statt Verlauf. */
-function useToonGradient() {
-  const tex = useMemo(() => {
-    const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
-    t.minFilter = t.magFilter = THREE.NearestFilter;
-    t.needsUpdate = true;
-    return t;
-  }, []);
-  useEffect(() => () => tex.dispose(), [tex]);
-  return tex;
-}
+const SPECS: Spec[] = [
+  { kind: "pouch", color: VIOLET, edge: INK, pos: [1.0, 0.3, 0], rot: [0.1, -0.5, 0.35], scale: 1.55, phase: 0 },
+  { kind: "bottle", color: BONE, edge: INK, pos: [3.4, -0.6, -2.2], rot: [0, 0.4, -0.12], scale: 1.45, phase: 1.7 },
+  { kind: "bar", color: INK, edge: BONE, pos: [-0.6, -1.3, 1.6], rot: [0.1, 0.5, -0.2], scale: 1.0, photo: true, phase: 3.1 },
+  { kind: "jar", color: INK, edge: BONE, pos: [4.2, -2.1, 0.8], rot: [0.2, 0.2, 0.1], scale: 0.9, phase: 4.4 },
+  { kind: "pouch", color: BONE, edge: INK, pos: [-2.4, 1.7, -1.6], rot: [0.2, 0.6, -0.5], scale: 0.9, phase: 5.2 },
+];
 
-function Mesh({ geo, color, edge, position, rotation, grad }: { geo: THREE.BufferGeometry; color: string; edge: string; position: [number, number, number]; rotation: [number, number, number]; grad: THREE.Texture }) {
-  useEffect(() => () => geo.dispose(), [geo]);
-  return (
-    <mesh geometry={geo} position={position} rotation={rotation}>
-      <meshToonMaterial color={color} gradientMap={grad} />
-      <Edges threshold={25} color={edge} />
-    </mesh>
-  );
-}
-
-function Sculpture({ still }: { still: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const grad = useToonGradient();
-  const pouch = useMemo(pouchGeometry, []);
-  const pouch2 = useMemo(pouchGeometry, []);
-  const bar = useMemo(barGeometry, []);
-  const bottle = useMemo(bottleGeometry, []);
-  const cap = useMemo(() => new THREE.CylinderGeometry(0.2, 0.2, 0.22, 24).translate(0, 1.2, 0), []);
-  useEffect(() => () => cap.dispose(), [cap]);
+function Scene({ still, progress, photos }: { still: boolean; progress: React.RefObject<{ v: number }>; photos: Photo[] }) {
+  const grad = useGrad();
+  const { viewport } = useThree();
+  const refs = useRef<(THREE.Group | null)[]>([]);
+  const aspect = viewport.width / viewport.height;
+  const narrow = aspect < 1;
+  const offX = narrow ? -0.4 : 1.6, offY = narrow ? -2.2 : 0, k = narrow ? 0.58 : 1;
+  let photoIdx = 0;
   useFrame((state, dt) => {
-    const g = group.current;
-    if (!g || still) return;
-    const tx = state.pointer.y * 0.25, ty = state.pointer.x * 0.6 + state.clock.elapsedTime * 0.25;
-    g.rotation.x += (tx - g.rotation.x) * Math.min(1, dt * 3);
-    g.rotation.y += (ty - g.rotation.y) * Math.min(1, dt * 2);
-    g.position.y = Math.sin(state.clock.elapsedTime * 0.8) * 0.08;
+    if (still) return;
+    const t = state.clock.elapsedTime, pr = progress.current.v;
+    SPECS.forEach((s, i) => {
+      const g = refs.current[i]; if (!g) return;
+      const depth = 0.6 + (i % 3) * 0.4; // unterschiedliche Parallaxe je Figur
+      g.position.y += ((s.pos[1] * k + offY + Math.sin(t * 0.7 + s.phase) * 0.12 + pr * 2.2 * depth) - g.position.y) * Math.min(1, dt * 4);
+      g.rotation.y += ((s.rot[1] + t * 0.22 * (i % 2 ? -1 : 1) + pr * 3 * depth + state.pointer.x * 0.5) - g.rotation.y) * Math.min(1, dt * 3);
+      g.rotation.x += ((s.rot[0] + state.pointer.y * 0.25 + pr * 0.8) - g.rotation.x) * Math.min(1, dt * 3);
+    });
   });
   return (
-    <group ref={group} rotation={[0.1, -0.5, 0]}>
-      <Mesh geo={pouch} color={VIOLET} edge={INK} position={[-1.1, 0.2, 0]} rotation={[0, 0, 0.18]} grad={grad} />
-      <Mesh geo={pouch2} color={BONE} edge={INK} position={[0.35, -0.2, 0.6]} rotation={[0.1, 0.3, -0.25]} grad={grad} />
-      <Mesh geo={bar} color={INK} edge={BONE} position={[0.2, -1.55, -0.2]} rotation={[0.25, 0, -0.08]} grad={grad} />
-      <group position={[2.0, 0.3, -0.3]} rotation={[0, 0, -0.1]}>
-        <Mesh geo={bottle} color={BONE} edge={INK} position={[0, 0, 0]} rotation={[0, 0, 0]} grad={grad} />
-        <mesh geometry={cap} position={[0, 0, 0]}>
-          <meshToonMaterial color={VIOLET} gradientMap={grad} />
-          <Edges threshold={25} color={INK} />
-        </mesh>
-      </group>
-    </group>
+    <>
+      <ambientLight intensity={1.1} />
+      <directionalLight position={[3, 5, 6]} intensity={2.2} />
+      {SPECS.map((s, i) => {
+        const photo = s.photo ? photos[photoIdx++] ?? null : null;
+        return (
+          <group key={i} ref={(el) => { refs.current[i] = el; }} position={[s.pos[0] * k + offX, s.pos[1] * k + offY, s.pos[2]]} rotation={s.rot} scale={s.scale * k}>
+            <Figure kind={s.kind} color={s.color} edge={s.edge} photo={photo} grad={grad} />
+          </group>
+        );
+      })}
+    </>
   );
 }
 
-export default function HeroScene({ still }: { still: boolean }) {
+export default function HeroScene({ still, progress, photos }: { still: boolean; progress: React.RefObject<{ v: number }>; photos: Photo[] }) {
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7.5], fov: 34 }} frameloop={still ? "demand" : "always"} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[3, 4, 5]} intensity={2.2} />
-      <Sculpture still={still} />
-      <OrbitControls enableZoom={false} enablePan={false} rotateSpeed={0.7} minPolarAngle={Math.PI / 3} maxPolarAngle={(Math.PI * 2) / 3} />
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 11], fov: 32 }} frameloop={still ? "demand" : "always"} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
+      <Scene still={still} progress={progress} photos={photos} />
     </Canvas>
   );
 }

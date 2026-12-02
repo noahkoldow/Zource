@@ -1,41 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Edges, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { KIND_HEIGHT, kindFor, labelTexture, makeGeometry, toonGradient } from "@/lib/three/shapes";
-import { imageProxy } from "@/lib/image";
+import { nameTexture, toonGradient } from "@/lib/three/shapes";
 
 export type StageProduct = {
-  id: string; name: string; brand: string; category: string; imageUrl: string | null;
+  id: string; name: string; brand: string; category: string;
   carbs: number | null; sodium: number | null; caffeine: number | null; price25: number | null; bestPrice: boolean;
 };
 export type Reveal = { price: number; carbs: number; sodium: number; caffeine: number };
 export type Hover = { product: string; label: string; value: string } | null;
 
 const INK = "#0e0e0c", BONE = "#ece8df", VIOLET = "#5b2ee0", BAR_H = 3;
-
-function ProductModel({ p, grad, y }: { p: StageProduct; grad: THREE.Texture; y: number }) {
-  const kind = kindFor(p.category);
-  const geo = useMemo(() => makeGeometry(kind), [kind]);
-  const [tex, setTex] = useState<THREE.Texture | null>(null);
-  useEffect(() => () => geo.dispose(), [geo]);
-  useEffect(() => {
-    let alive = true, own: THREE.Texture | null = null;
-    const fallback = () => { if (alive) { own = labelTexture(p.name, p.brand); setTex(own); } };
-    if (!p.imageUrl) { fallback(); return () => { alive = false; own?.dispose(); }; }
-    new THREE.TextureLoader().load(imageProxy(p.imageUrl), (t) => { if (!alive) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; own = t; setTex(t); }, undefined, fallback);
-    return () => { alive = false; own?.dispose(); };
-  }, [p.imageUrl, p.name, p.brand]);
-  const scale = 0.8;
-  return (
-    <mesh geometry={geo} position={[0, y + (KIND_HEIGHT[kind] * scale) / 2, 0.55]} scale={scale}>
-      <meshToonMaterial key={tex?.uuid ?? "ohne-textur"} color={tex ? "#ffffff" : BONE} map={tex} gradientMap={grad} />
-      <Edges threshold={25} color={INK} />
-    </mesh>
-  );
-}
 
 function Bar({ x, z, value, max, reveal, color, edge, label, product, unit, onHover }: {
   x: number; z: number; value: number | null; max: number; reveal: React.RefObject<Reveal>; color: string; edge: string;
@@ -61,6 +39,17 @@ function Bar({ x, z, value, max, reveal, color, edge, label, product, unit, onHo
   );
 }
 
+function NameTag({ name }: { name: string }) {
+  const tex = useMemo(() => nameTexture(name), [name]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <mesh position={[0, 0.32, 1.0]}>
+      <planeGeometry args={[2.2, 0.43]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+}
+
 function Scene({ products, reveal, onHover }: { products: StageProduct[]; reveal: React.RefObject<Reveal>; onHover: (h: Hover) => void }) {
   const grad = useMemo(toonGradient, []);
   useEffect(() => () => grad.dispose(), [grad]);
@@ -78,7 +67,7 @@ function Scene({ products, reveal, onHover }: { products: StageProduct[]; reveal
         return (
           <group key={p.id} position={[x, 0, 0]}>
             <mesh geometry={podium}><meshToonMaterial color={BONE} gradientMap={grad} /><Edges color={INK} /></mesh>
-            <ProductModel p={p} grad={grad} y={0.05} />
+            <NameTag name={p.name} />
             <Bar x={-0.8} z={-0.55} value={p.carbs} max={mC} reveal={reveal} color={INK} edge={BONE} label="carbs" product={p} unit="g" onHover={onHover} />
             <Bar x={-0.4} z={-0.55} value={p.sodium} max={mS} reveal={reveal} color={BONE} edge={INK} label="sodium" product={p} unit="mg" onHover={onHover} />
             <Bar x={0} z={-0.55} value={p.caffeine} max={mK} reveal={reveal} color={INK} edge={BONE} label="caffeine" product={p} unit="mg" onHover={onHover} />

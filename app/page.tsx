@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { getRepository } from "@/lib/data/repository";
 import { DEMO_PRICES } from "@/lib/data/seed";
 import { pricePer25gCarbs, formatEur } from "@/lib/calc/metrics";
 import { Shell } from "@/components/Chrome";
 import { Hero3D } from "@/components/hero/Hero3D";
 
+export const instant = false;
+
 export default async function Home() {
+  await connection(); // Fotos gescannter Produkte erst zur Laufzeit bekannt
   const repo = getRepository();
   const cats = await repo.listCategories();
   const products = await repo.listProducts();
+  const photos = products.filter((p) => p.imageUrl).slice(0, 2).map((p) => ({ url: p.imageUrl ?? null, name: p.name, brand: p.brand }));
   const counts = Object.fromEntries(cats.map((c) => [c.slug, products.filter((p) => p.category === c.slug).length]));
   const ranked = products
     .map((p) => ({ p, v: pricePer25gCarbs(p, DEMO_PRICES[p.id] ?? null) }))
@@ -17,13 +22,11 @@ export default async function Home() {
 
   return (
     <Shell>
-      <section className="grid md:grid-cols-[1.35fr_1fr] border-b border-ink">
-        <div className="px-5 pt-14 pb-10 md:pt-24 md:pb-16">
+      <section className="relative border-b border-ink overflow-hidden min-h-[40rem] md:min-h-[640px]">
+        <Hero3D photos={photos} />
+        <div className="relative z-10 pointer-events-none px-5 pt-14 pb-10 md:pt-28">
           <h1 className="text-6xl md:text-8xl lg:text-9xl leading-[0.92] max-w-3xl">Was kostet dein Carb?</h1>
           <p className="mt-6 max-w-md">Preis pro 25 g Kohlenhydrate, Nährwerte und Herkunft von Sporternährung im direkten Vergleich.</p>
-        </div>
-        <div className="h-72 md:h-auto md:min-h-[460px] border-t md:border-t-0 md:border-l border-ink">
-          <Hero3D />
         </div>
       </section>
       <section className="grid md:grid-cols-[1fr_2fr]">

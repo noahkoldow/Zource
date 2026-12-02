@@ -8,6 +8,7 @@ import type { ScanResult } from "@/lib/scan/flow";
 import { formatEur, pricePer25gCarbs, pricePerServing } from "@/lib/calc/metrics";
 import { fmt } from "@/lib/features";
 import { addToWishlist } from "@/lib/wishlist";
+import { imageProxy } from "@/lib/image";
 
 type Cat = { slug: string; name: string };
 type BD = { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> };
@@ -180,6 +181,10 @@ function ProductResult({ product: p, incomplete, missing, fromLocal }: { product
   return (
     <div className="flex flex-col">
       <div className="p-5 border-b border-ink">
+        {p.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageProxy(p.imageUrl)} alt={`Verpackung ${p.name}`} className="h-36 w-36 object-contain border border-ink bg-white mb-4" />
+        )}
         <h2 className="text-4xl leading-none">{p.name}</h2>
         <p className="mt-2 text-xs">{p.brand} · Portion {fmt(p.servingSizeG)} g · {p.servingsPerPack} Portionen/Packung</p>
         <p className="mt-1 text-xs num">Quelle: {SOURCE_LABEL[p.source] ?? p.source} · Stand {p.updatedAt.slice(0, 10)} · {fromLocal ? "aus eigener Datenbank" : "neu gespeichert"}</p>

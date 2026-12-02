@@ -5,6 +5,7 @@ import { DEMO_PRICES } from "@/lib/data/seed";
 import { computeAdvantages } from "@/lib/calc/advantages";
 import { NUMERIC, bestIndex, fmt } from "@/lib/features";
 import { PriceSchema } from "@/lib/types";
+import { imageProxy } from "@/lib/image";
 import { Shell } from "@/components/Chrome";
 import { BarChart } from "@/components/BarChart";
 import { CompareStage } from "@/components/stage/CompareStage";
@@ -57,7 +58,7 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
   const price25 = rows.find((x) => x.r.key === "price25")!.vals;
   const bestP = bestIndex(price25, "low");
   const stageProducts: StageProduct[] = products.map((p, i) => ({
-    id: p.id, name: p.name, brand: p.brand, category: p.category, imageUrl: p.imageUrl ?? null,
+    id: p.id, name: p.name, brand: p.brand, category: p.category,
     carbs: p.carbsG, sodium: p.sodiumMg, caffeine: p.caffeineMg, price25: price25[i], bestPrice: i === bestP,
   }));
 
@@ -79,7 +80,7 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
       })}
       </CompareStage>
 
-      {products.some((p) => p.imageUrl) && <p className="px-5 py-2 text-xs border-b border-ink">Produktfotos: Open Food Facts, Lizenz CC-BY-SA. Das 3D-Modell ist eine generische Verpackungsform mit dem Foto als Etikett, keine Nachbildung des Originals.</p>}
+      {products.some((p) => p.imageUrl) && <p className="px-5 py-2 text-xs border-b border-ink">Produktfotos: Open Food Facts, Lizenz CC-BY-SA. Nur zur Produktidentifikation.</p>}
 
       <form method="get" className="px-5 py-4 border-b border-ink">
         {products.map((p) => <input key={p.id} type="hidden" name="p" value={p.id} />)}
@@ -105,6 +106,17 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
             <tr>
               <th scope="col" className="px-5 py-3 text-left border-b border-ink">Je Portion</th>
               {products.map((p) => <th key={p.id} scope="col" className="px-3 py-3 text-left border-b border-l border-ink serif text-2xl font-normal min-w-36">{p.name}</th>)}
+            </tr>
+            <tr>
+              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Foto</th>
+              {products.map((p) => (
+                <td key={p.id} className="px-3 py-2 border-b border-l border-ink">
+                  {p.imageUrl
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={imageProxy(p.imageUrl)} alt={`Verpackung ${p.name}`} loading="lazy" className="h-28 w-28 object-contain border border-ink bg-white" />
+                    : <span className="text-xs">kein Foto</span>}
+                </td>
+              ))}
             </tr>
             <tr>
               <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Marke</th>

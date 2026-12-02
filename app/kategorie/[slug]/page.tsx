@@ -3,6 +3,8 @@ import { getRepository } from "@/lib/data/repository";
 import { DEMO_PRICES } from "@/lib/data/seed";
 import { pricePer25gCarbs, formatEur } from "@/lib/calc/metrics";
 import { Shell } from "@/components/Chrome";
+import { FigureCanvas } from "@/components/hero/FigureCanvas";
+import { kindFor } from "@/lib/three/shapes";
 
 export const instant = false;
 
@@ -14,9 +16,12 @@ export default async function Kategorie(props: PageProps<"/kategorie/[slug]">) {
   const products = await repo.listProducts(slug);
   return (
     <Shell>
-      <section className="px-5 pt-10 pb-6 border-b border-ink">
-        <h1 className="text-5xl md:text-7xl leading-none">{cat.name}</h1>
-        <p className="mt-3 text-sm">{cat.description}</p>
+      <section className="relative overflow-hidden border-b border-ink min-h-52 md:min-h-64">
+        <FigureCanvas kind={kindFor(cat.slug)} color="violet" />
+        <div className="relative z-10 pointer-events-none px-5 pt-10 pb-6">
+          <h1 className="text-5xl md:text-7xl leading-none">{cat.name}</h1>
+          <p className="mt-3 text-sm max-w-[10rem] sm:max-w-xs">{cat.description}</p>
+        </div>
       </section>
       <form action="/vergleich" method="get" className="flex-1 flex flex-col">
         <input type="hidden" name="c" value={slug} />
