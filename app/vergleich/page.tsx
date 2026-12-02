@@ -102,6 +102,7 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
         <h2 id="tab" className="px-5 pt-5 text-3xl">Gesamt-Matrix</h2>
         <p className="px-5 pb-3 text-xs">Alle Parameter der gewählten Produkte je Portion. „–“ = keine Angabe in der Quelle. Violett = eindeutiger Bestwert. <span className="md:hidden">Tabelle seitlich wischen.</span></p>
         <table className="w-full text-sm num">
+          <caption className="sr-only">Gesamt-Matrix aller Parameter der gewählten Produkte je Portion</caption>
           <thead>
             <tr>
               <th scope="col" className="px-3 md:px-5 py-3 text-left border-b border-ink w-28 min-w-28 md:w-56 text-xs md:text-sm sticky left-0 bg-bone z-[1]">Je Portion</th>

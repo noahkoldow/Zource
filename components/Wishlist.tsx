@@ -12,6 +12,7 @@ import { imageProxy } from "@/lib/image";
 export function Wishlist() {
   const [items, setItems] = useState<WishItem[] | null>(null);
   const [products, setProducts] = useState<Record<string, Product>>({});
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const list = readWishlist();
@@ -20,7 +21,8 @@ export function Wishlist() {
     fetch(`/api/products?ids=${list.map((i) => encodeURIComponent(i.id)).join(",")}`)
       .then((r) => r.json())
       .then((ps: Product[]) => setProducts(Object.fromEntries(ps.map((p) => [p.id, p]))))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
 
   const byCat = useMemo(() => {
@@ -45,19 +47,25 @@ export function Wishlist() {
   };
   return (
     <div>
-      <ul>
+      <ul className="md:grid md:grid-cols-2">
         {items.map((it) => {
           const p = products[it.id];
           return (
-            <li key={it.id} className="border-b border-ink px-5 py-4 flex flex-col gap-3">
+            <li key={it.id} className="border-b md:odd:border-r border-ink px-5 py-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-4">
                 {p?.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={imageProxy(p.imageUrl)} alt="" className="h-20 w-20 shrink-0 object-contain border border-ink bg-white" />
                 )}
-                <span className="serif text-3xl flex-1">{p?.name ?? "Produkt wird geladen …"}</span>
+                <span className="serif text-3xl flex-1">{p?.name ?? (loaded ? "Produkt nicht mehr verfügbar" : "Wird geladen …")}</span>
                 {p && <span className="num text-xs">{p.brand}</span>}
               </div>
+              {!p && loaded && (
+                <div className="flex flex-col gap-2 items-start">
+                  <p className="text-xs">Dieses Produkt ist nicht mehr in der Datenbank. Nach einem Neustart ohne Datenspeicher gehen gescannte Produkte verloren. Scanne den Code erneut.</p>
+                  <button type="button" className="btn-ghost" onClick={() => setItems(removeFromWishlist(it.id))}>Entfernen</button>
+                </div>
+              )}
               {p && (
                 <>
                   <div className="flex flex-wrap items-end gap-4">

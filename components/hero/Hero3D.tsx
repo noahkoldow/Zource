@@ -6,13 +6,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { Photo } from "./Figure";
+import { canUse3D, whenIdle } from "@/lib/three/support";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
-
-function webglOk(): boolean {
-  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
-}
 
 /** 2D-Fallback: Sachet-Umriss als SVG. */
 function Fallback() {
@@ -31,9 +28,9 @@ export function Hero3D({ photos = [] }: { photos?: Photo[] }) {
   const progress = useRef({ v: 0 });
   const [mode, setMode] = useState<"warten" | "3d" | "still" | "svg">("warten");
   useEffect(() => {
-    const weak = (navigator.hardwareConcurrency ?? 8) <= 2 || ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
-    if (!webglOk() || weak) return setMode("svg");
-    setMode(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "3d");
+    if (!canUse3D()) return setMode("svg");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return whenIdle(() => setMode(reduced ? "still" : "3d"));
   }, []);
   useGSAP(() => {
     if (mode !== "3d") return;

@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { Hover, Reveal, StageProduct } from "./StageScene";
+import { canUse3D } from "@/lib/three/support";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const StageScene = dynamic(() => import("./StageScene"), { ssr: false });
@@ -16,16 +17,6 @@ const STEPS: { key: keyof Reveal; label: string }[] = [
   { key: "sodium", label: "Natrium" },
   { key: "caffeine", label: "Koffein" },
 ];
-
-function canUse3D(): boolean {
-  try {
-    const c = document.createElement("canvas");
-    if (!(c.getContext("webgl2") || c.getContext("webgl"))) return false;
-  } catch { return false; }
-  const weakCpu = (navigator.hardwareConcurrency ?? 8) <= 2;
-  const weakMem = ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
-  return !(weakCpu || weakMem);
-}
 
 /** Pinned Vergleichsbühne. Ohne WebGL oder auf schwachen Geräten: 2D-Balken (children). */
 export function CompareStage({ products, children }: { products: StageProduct[]; children: React.ReactNode }) {
@@ -63,7 +54,7 @@ export function CompareStage({ products, children }: { products: StageProduct[];
   return (
     <div className="shrink-0 block">
     <div ref={wrap} className="relative h-[68svh] md:h-[88vh] border-b border-ink overflow-hidden">
-      <div className="absolute inset-0"><StageScene products={products} reveal={reveal} onHover={setHover} still={still} /></div>
+      <div className="absolute inset-0" role="img" aria-label={`3D-Diagramm: ${products.map((p) => `${p.name}: ${p.carbs ?? "unbekannt"} g Kohlenhydrate, ${p.sodium ?? "unbekannt"} mg Natrium, ${p.caffeine ?? "unbekannt"} mg Koffein, ${p.price25 == null ? "kein Preis" : p.price25.toFixed(2) + " Euro pro 25 g Carbs"}`).join("; ")}. Dieselben Werte stehen in der Tabelle darunter.`}><StageScene products={products} reveal={reveal} onHover={setHover} still={still} /></div>
       <div className="absolute top-0 left-0 right-0 px-5 pt-4 pointer-events-none flex items-start justify-between gap-4">
         <p className="serif text-4xl md:text-6xl leading-none" aria-live="polite">{still ? "Alle Werte" : STEPS[step].label}</p>
         <ol className="num text-xs text-right" aria-label="Schritte">

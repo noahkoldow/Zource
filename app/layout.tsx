@@ -14,7 +14,10 @@ export const viewport: Viewport = { themeColor: "#ece8df" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de" className={`${serif.variable} ${mono.variable}`}>
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        <a href="#inhalt" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn-primary inline-flex items-center">Zum Inhalt springen</a>
+        {children}
+      </body>
     </html>
   );
 }

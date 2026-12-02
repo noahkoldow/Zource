@@ -33,7 +33,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-6xl border-x border-ink min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 flex flex-col">{children}</main>
+      <main id="inhalt" tabIndex={-1} className="flex-1 flex flex-col outline-none">{children}</main>
       <FootBar />
     </div>
   );

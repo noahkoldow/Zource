@@ -166,3 +166,20 @@ describe("Dateispeicher", () => {
     expect((await b.listProducts()).length).toBe(PRODUCTS.length + 1);
   });
 });
+
+import { rateLimit } from "@/lib/rateLimit";
+import { isAllowedImage } from "@/lib/image";
+describe("Schutz der API", () => {
+  it("Ratenbegrenzung: blockt nach dem Limit, gibt nach dem Fenster wieder frei", () => {
+    const t = 1_000_000;
+    for (let i = 0; i < 3; i++) expect(rateLimit("k1", 3, 60_000, t + i).ok).toBe(true);
+    const r = rateLimit("k1", 3, 60_000, t + 10);
+    expect(r.ok).toBe(false); expect(r.retryAfter).toBeGreaterThan(0);
+    expect(rateLimit("k2", 3, 60_000, t + 10).ok).toBe(true);
+    expect(rateLimit("k1", 3, 60_000, t + 61_000).ok).toBe(true);
+  });
+  it("Bild-Proxy erlaubt nur https auf images.openfoodfacts.org", () => {
+    expect(isAllowedImage("https://images.openfoodfacts.org/images/products/1.jpg")).toBe(true);
+    for (const u of ["http://images.openfoodfacts.org/x.jpg", "https://evil.example/x.jpg", "https://images.openfoodfacts.org.evil.example/x.jpg", "https://user@evil.example/x", "file:///etc/passwd", "javascript:alert(1)", ""]) expect(isAllowedImage(u)).toBe(false);
+  });
+});
