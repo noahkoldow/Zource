@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Edges, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
+import { barGeometry, bottleGeometry, pouchGeometry } from "@/lib/three/shapes";
 
 const INK = "#0e0e0c", BONE = "#ece8df", VIOLET = "#5b2ee0";
 
@@ -17,39 +18,6 @@ function useToonGradient() {
   }, []);
   useEffect(() => () => tex.dispose(), [tex]);
   return tex;
-}
-
-/** Gel-Sachet: flacher Beutel mit gezackten Siegelnähten oben und unten. */
-function pouchGeometry() {
-  const w = 0.55, h = 1.25, teeth = 9, td = 0.07;
-  const s = new THREE.Shape();
-  s.moveTo(-w, -h);
-  for (let i = 0; i <= teeth; i++) s.lineTo(-w + (2 * w * i) / teeth, -h + (i % 2 ? 0 : td));
-  s.lineTo(w, h * 0.35); s.lineTo(w * 0.86, h * 0.28); s.lineTo(w, h * 0.2); // Abreißkerbe
-  s.lineTo(w, h - td);
-  for (let i = teeth; i >= 0; i--) s.lineTo(-w + (2 * w * i) / teeth, h - (i % 2 ? 0 : td));
-  s.lineTo(-w, -h);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.04, bevelSegments: 2 });
-  g.center();
-  return g;
-}
-
-function barGeometry() {
-  const w = 1.3, h = 0.38, r = 0.08;
-  const s = new THREE.Shape();
-  s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r);
-  s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h);
-  s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2 });
-  g.center();
-  return g;
-}
-
-function bottleGeometry() {
-  const pts = [[0, 0], [0.42, 0], [0.45, 0.06], [0.45, 1.5], [0.38, 1.75], [0.18, 1.95], [0.17, 2.1], [0, 2.1]].map(([x, y]) => new THREE.Vector2(x, y));
-  const g = new THREE.LatheGeometry(pts, 24);
-  g.translate(0, -1.05, 0);
-  return g;
 }
 
 function Mesh({ geo, color, edge, position, rotation, grad }: { geo: THREE.BufferGeometry; color: string; edge: string; position: [number, number, number]; rotation: [number, number, number]; grad: THREE.Texture }) {

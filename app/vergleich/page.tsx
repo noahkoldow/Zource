@@ -7,6 +7,8 @@ import { NUMERIC, bestIndex, fmt } from "@/lib/features";
 import { PriceSchema } from "@/lib/types";
 import { Shell } from "@/components/Chrome";
 import { BarChart } from "@/components/BarChart";
+import { CompareStage } from "@/components/stage/CompareStage";
+import type { StageProduct } from "@/components/stage/StageScene";
 import { WishButton } from "@/components/WishButton";
 import { AFFILIATE_REL, redirectHref } from "@/lib/affiliate";
 
@@ -52,12 +54,20 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
   const adv = computeAdvantages(products, prices);
   const rows = NUMERIC.map((r) => ({ r, vals: products.map((p) => r.get(p, prices[p.id])) }));
 
+  const price25 = rows.find((x) => x.r.key === "price25")!.vals;
+  const bestP = bestIndex(price25, "low");
+  const stageProducts: StageProduct[] = products.map((p, i) => ({
+    id: p.id, name: p.name, brand: p.brand, category: p.category, imageUrl: p.imageUrl ?? null,
+    carbs: p.carbsG, sodium: p.sodiumMg, caffeine: p.caffeineMg, price25: price25[i], bestPrice: i === bestP,
+  }));
+
   return (
     <Shell>
       <section className="px-5 pt-10 pb-6 border-b border-ink">
         <h1 className="text-5xl md:text-7xl leading-none">Vergleich</h1>
       </section>
 
+      <CompareStage products={stageProducts}>
       {CHARTS.map((k) => {
         const row = rows.find((x) => x.r.key === k)!;
         const bi = bestIndex(row.vals, row.r.better ?? (k === "sodiumMg" || k === "caffeineMg" ? null : null));
@@ -67,6 +77,9 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
             bestId={bi >= 0 ? products[bi].id : null} />
         );
       })}
+      </CompareStage>
+
+      {products.some((p) => p.imageUrl) && <p className="px-5 py-2 text-xs border-b border-ink">Produktfotos: Open Food Facts, Lizenz CC-BY-SA. Das 3D-Modell ist eine generische Verpackungsform mit dem Foto als Etikett, keine Nachbildung des Originals.</p>}
 
       <form method="get" className="px-5 py-4 border-b border-ink">
         {products.map((p) => <input key={p.id} type="hidden" name="p" value={p.id} />)}

@@ -1,9 +1,10 @@
 import type { Product } from "../types";
+import { isAllowedImage } from "../image";
 
 /** Open Food Facts: Abruf und Abbildung auf das Zource-Datenmodell. Daten unter ODbL. */
 export const OFF_BASE = "https://world.openfoodfacts.org";
 export const USER_AGENT = "Zource/0.1 (Sporternaehrung-Vergleich; open data)";
-const FIELDS = "code,product_name,brands,categories_tags,serving_quantity,product_quantity,nutriments,ingredients_text,ingredients_analysis_tags,origins,completeness";
+const FIELDS = "code,image_front_url,product_name,brands,categories_tags,serving_quantity,product_quantity,nutriments,ingredients_text,ingredients_analysis_tags,origins,completeness";
 
 export type OffProduct = {
   code: string;
@@ -16,6 +17,7 @@ export type OffProduct = {
   ingredients_text?: string;
   ingredients_analysis_tags?: string[];
   origins?: string;
+  image_front_url?: string;
 };
 
 export type Fetcher = typeof fetch;
@@ -115,6 +117,7 @@ export function mapOff(o: OffProduct, now = new Date()): Mapped {
     vegan,
     ingredientOrigins: origins.map((origin) => ({ ingredient: "Zutaten (Angabe laut Quelle)", origin })),
     affiliateLinks: [],
+    imageUrl: o.image_front_url && isAllowedImage(o.image_front_url) ? o.image_front_url : null,
     source: "open_food_facts",
     completeness,
     updatedAt: now.toISOString(),

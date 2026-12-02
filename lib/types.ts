@@ -35,6 +35,8 @@ export const ProductSchema = z.object({
   vegan: z.boolean().nullable(),
   ingredientOrigins: z.array(IngredientOriginSchema),
   affiliateLinks: z.array(AffiliateLinkSchema),
+  /** Frontfoto (Open Food Facts, CC-BY-SA). Optional; nur Hosts aus lib/image.ts. */
+  imageUrl: z.string().url().nullable().optional(),
   source: z.enum(SOURCES),
   completeness: z.number().min(0).max(1),
   updatedAt: z.string().datetime(),
