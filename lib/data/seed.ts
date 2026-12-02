@@ -28,7 +28,7 @@ function p(x: Omit<Product, keyof typeof base> & Partial<typeof base>): Product 
   return { ...base, ...x };
 }
 
-export const PRODUCTS: Product[] = [
+const RAW: Product[] = [
   p({ id: "demo-gel-a", name: "Demo Gel A", brand: "Demo-Marke", category: "gels", servingSizeG: 40, servingsPerPack: 10, kcal: 90, carbsG: 22, sugarG: 11, proteinG: 0, fatG: 0, sodiumMg: 50, caffeineMg: 0, sweeteners: [], vegan: true }),
   p({ id: "demo-gel-b", name: "Demo Gel B", brand: "Demo-Marke", category: "gels", servingSizeG: 60, servingsPerPack: 12, kcal: 100, carbsG: 25, sugarG: 6, proteinG: 0, fatG: 0, sodiumMg: 200, caffeineMg: 75, sweeteners: [], vegan: true }),
   p({ id: "demo-gel-c", name: "Demo Gel C", brand: "Demo-Marke", category: "gels", servingSizeG: 45, servingsPerPack: 12, kcal: 85, carbsG: 21, sugarG: 15, proteinG: 0, fatG: 0, sodiumMg: 30, caffeineMg: 0, sweeteners: ["Sucralose"], vegan: false }),
@@ -41,3 +41,9 @@ export const PRODUCTS: Product[] = [
   p({ id: "demo-drink-a", name: "Demo Sportgetränk A", brand: "Demo-Marke", category: "getraenke", servingSizeG: 500, servingsPerPack: 12, kcal: 120, carbsG: 30, sugarG: 28, proteinG: 0, fatG: 0, sodiumMg: 100, caffeineMg: 0, sweeteners: [], vegan: true }),
   p({ id: "demo-drink-b", name: "Demo Sportgetränk B", brand: "Demo-Marke", category: "getraenke", servingSizeG: 500, servingsPerPack: 6, kcal: 90, carbsG: 22, sugarG: 12, proteinG: 0, fatG: 0, sodiumMg: 250, caffeineMg: 32, sweeteners: ["Steviolglykoside"], vegan: true }),
 ];
+
+/** Demo-Händlerlink: example.com, kein echtes Affiliate-Programm. Echte Links werden später je Produkt gepflegt. */
+export const PRODUCTS: Product[] = RAW.map((p) => ({
+  ...p,
+  affiliateLinks: [{ retailer: "Demo-Händler", url: `https://example.com/demo/${p.id}`, program: "Demo-Programm (kein echtes Affiliate)" }],
+}));

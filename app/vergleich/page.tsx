@@ -7,6 +7,8 @@ import { NUMERIC, bestIndex, fmt } from "@/lib/features";
 import { PriceSchema } from "@/lib/types";
 import { Shell } from "@/components/Chrome";
 import { BarChart } from "@/components/BarChart";
+import { WishButton } from "@/components/WishButton";
+import { AFFILIATE_REL, redirectHref } from "@/lib/affiliate";
 
 export const metadata = { title: "Vergleich – Zource" };
 
@@ -149,6 +151,19 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
             <tr>
               <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Quelle · Stand</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink text-xs">{p.source === "demo" ? "Demo (erfunden)" : p.source === "open_food_facts" ? "Open Food Facts (ODbL)" : p.source} · {p.updatedAt.slice(0, 10)}</td>)}
+            </tr>
+            <tr>
+              <th scope="row" className="px-5 py-3 text-left font-normal border-b border-ink">Merken · Kaufen</th>
+              {products.map((p) => (
+                <td key={p.id} className="px-3 py-3 border-b border-l border-ink align-top">
+                  <div className="flex flex-col gap-2 items-start">
+                    <WishButton id={p.id} price={prices[p.id]} />
+                    {p.affiliateLinks.map((l, i) => (
+                      <Link key={i} href={redirectHref(p.id, i)} rel={AFFILIATE_REL} className="btn-ghost inline-flex items-center whitespace-normal text-left">{l.retailer} · Werbung</Link>
+                    ))}
+                  </div>
+                </td>
+              ))}
             </tr>
           </tbody>
         </table>

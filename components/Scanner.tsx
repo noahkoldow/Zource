@@ -36,6 +36,21 @@ export function Scanner({ categories }: { categories: Cat[] }) {
     } finally { busy.current = false; setLoading(false); }
   }, []);
 
+  async function fromPhoto(file: File | undefined) {
+    if (!file) return;
+    setLoading(true);
+    const url = URL.createObjectURL(file);
+    try {
+      const { BrowserMultiFormatReader } = await import("@zxing/browser");
+      const res = await new BrowserMultiFormatReader().decodeFromImageUrl(url);
+      setLoading(false);
+      await submit(res.getText());
+    } catch {
+      setLoading(false);
+      setResult({ status: "invalid_code" });
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   const stopCamera = useCallback(() => { stopRef.current(); stopRef.current = () => {}; setCam("aus"); }, []);
   useEffect(() => () => stopRef.current(), []);
 
@@ -85,6 +100,12 @@ export function Scanner({ categories }: { categories: Cat[] }) {
               {cam === "fehler" && <p role="alert" className="text-sm">{camMsg}</p>}
               {cam !== "startet" && <button type="button" onClick={startCamera} className="btn-primary">Kamera starten</button>}
             </div>
+          )}
+          {cam !== "an" && cam !== "startet" && (
+            <label className="btn-ghost absolute bottom-3 left-3 bg-bone inline-flex items-center cursor-pointer">
+              Foto vom Code
+              <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { void fromPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
           )}
           {cam === "an" && <button type="button" onClick={stopCamera} className="btn-ghost absolute bottom-3 right-3 bg-bone">Kamera aus</button>}
         </div>
@@ -188,6 +209,7 @@ function ProductResult({ product: p, incomplete, missing, fromLocal }: { product
       </div>
       <div className="p-5 flex flex-wrap gap-3">
         <button type="button" className="btn-primary" disabled={priceError} onClick={() => { addToWishlist(p.id, price); setSaved(true); }}>{saved ? "Gemerkt" : "Zur Merkliste"}</button>
+        {saved && <Link href="/merkliste" className="btn-ghost inline-flex items-center">Merkliste öffnen</Link>}
         <Link href={`/kategorie/${p.category}`} className="btn-ghost inline-flex items-center">Zur Kategorie</Link>
       </div>
     </div>

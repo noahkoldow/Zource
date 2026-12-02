@@ -64,3 +64,19 @@ describe("Datenmodell", () => {
     expect((await r.listCategories()).length).toBe(6);
   });
 });
+
+import { resolveAffiliate, redirectHref } from "@/lib/affiliate";
+describe("Affiliate", () => {
+  const p = PRODUCTS[0];
+  it("löst Link per Index auf, nie eine fremde URL", () => {
+    expect(resolveAffiliate(p, 0)?.retailer).toBe("Demo-Händler");
+    expect(resolveAffiliate(p, 1)).toBeNull();
+    expect(resolveAffiliate(p, -1)).toBeNull();
+    expect(resolveAffiliate(null, 0)).toBeNull();
+  });
+  it("lehnt nicht-https-Ziele ab", () => {
+    expect(resolveAffiliate({ ...p, affiliateLinks: [{ retailer: "x", url: "javascript:alert(1)", program: "x" }] }, 0)).toBeNull();
+    expect(resolveAffiliate({ ...p, affiliateLinks: [{ retailer: "x", url: "http://example.com", program: "x" }] }, 0)).toBeNull();
+  });
+  it("Redirect-Link enthält nur Produkt-ID und Index", () => expect(redirectHref("a b", 2)).toBe("/weiter?p=a%20b&r=2"));
+});
