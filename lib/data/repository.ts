@@ -1,5 +1,6 @@
 import { CategorySchema, ProductSchema, type Category, type Product } from "../types";
 import { CATEGORIES, PRODUCTS } from "./seed";
+import fs from "node:fs";
 
 /**
  * Datenschicht. Die UI greift nur über dieses Interface zu.
@@ -20,9 +21,9 @@ export interface Repository {
 export type MissingReport = { ean: string; createdAt: string };
 
 export class MemoryRepository implements Repository {
-  private cats = new Map<string, Category>();
-  private prods = new Map<string, Product>();
-  private reports: MissingReport[] = [];
+  protected cats = new Map<string, Category>();
+  protected prods = new Map<string, Product>();
+  protected reports: MissingReport[] = [];
 
   constructor(categories: Category[] = CATEGORIES, products: Product[] = PRODUCTS) {
     categories.forEach((c) => this.cats.set(c.slug, CategorySchema.parse(c)));
@@ -51,7 +52,32 @@ export class MemoryRepository implements Repository {
   async listReports() { return [...this.reports]; }
 }
 
+/**
+ * Speichert gescannte Produkte und Meldungen in einer JSON-Datei (ZOURCE_DATA_FILE), damit sie Neustarts überstehen.
+ * Gedacht für Einzelinstanz-Betrieb. Für Mehrinstanz/Serverless: Postgres-Adapter (gleiche Schnittstelle).
+ */
+export class FileRepository extends MemoryRepository {
+  constructor(private file: string) {
+    super();
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, "utf8")) as { products?: Product[]; categories?: Category[]; reports?: MissingReport[] };
+      raw.categories?.forEach((c) => { const v = CategorySchema.parse(c); if (!this.cats.has(v.slug)) this.cats.set(v.slug, v); });
+      raw.products?.forEach((p) => { const v = ProductSchema.parse(p); if (this.cats.has(v.category)) this.prods.set(v.id, v); });
+      raw.reports?.forEach((r) => { if (!this.reports.some((x) => x.ean === r.ean)) this.reports.push(r); });
+    } catch { /* keine oder defekte Datei: mit Seed starten */ }
+  }
+  private async save() {
+    const data = { categories: await this.listCategories(), products: (await this.listProducts()).filter((p) => p.source !== "demo"), reports: await this.listReports() };
+    const tmp = this.file + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(data));
+    fs.renameSync(tmp, this.file);
+  }
+  async upsertProduct(p: Product) { const r = await super.upsertProduct(p); await this.save(); return r; }
+  async addCategory(c: Category) { const r = await super.addCategory(c); await this.save(); return r; }
+  async addReport(r: MissingReport) { await super.addReport(r); await this.save(); }
+}
+
 const g = globalThis as unknown as { __zourceRepo?: Repository };
 export function getRepository(): Repository {
-  return (g.__zourceRepo ??= new MemoryRepository());
+  return (g.__zourceRepo ??= process.env.ZOURCE_DATA_FILE ? new FileRepository(process.env.ZOURCE_DATA_FILE) : new MemoryRepository());
 }

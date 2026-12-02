@@ -113,3 +113,56 @@ describe("Preis-Kennzahlen brauchen Portions- und Packungsgröße", () => {
     expect(isIncomplete(m.product)).toBe(true);
   });
 });
+
+import { csvCell, toCsv, toJson } from "@/lib/export";
+import { PRODUCTS } from "@/lib/data/seed";
+describe("Open-Data-Export", () => {
+  it("CSV: Anführungszeichen, Trennzeichen und Formel-Injektion", () => {
+    expect(csvCell('a"b')).toBe('"a""b"');
+    expect(csvCell("x, y")).toBe('"x, y"');
+    expect(csvCell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+    expect(csvCell(-5)).toBe("-5");
+    expect(csvCell(null)).toBe("");
+  });
+  it("Dump enthält Lizenzhinweis und keine Affiliate-Links", () => {
+    const csv = toCsv(PRODUCTS);
+    expect(csv.split("\n")[0]).toContain("Open Food Facts (ODbL)");
+    expect(csv.split("\n").length).toBe(PRODUCTS.length + 3);
+    const j = toJson(PRODUCTS, new Date("2026-12-02T00:00:00Z"));
+    expect(j.license.name).toContain("ODbL");
+    expect(j.count).toBe(PRODUCTS.length);
+    expect(JSON.stringify(j)).not.toContain("affiliateLinks");
+  });
+});
+describe("Open Food Facts Abruf", () => {
+  it("wiederholt einmal bei 503 und liefert dann das Produkt", async () => {
+    const f = vi.fn().mockResolvedValueOnce(new Response("busy", { status: 503 })).mockResolvedValueOnce(new Response(JSON.stringify(offBody()), { status: 200 })) as unknown as typeof fetch;
+    const r = await resolveScan(GOOD, new MemoryRepository(), { fetcher: f });
+    expect(r.status).toBe("found_off");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("Zeitüberschreitung ist Quellenfehler, nicht 'nicht gefunden'", async () => {
+    const f = vi.fn(async () => { const e = new Error("t"); e.name = "TimeoutError"; throw e; }) as unknown as typeof fetch;
+    const repo = new MemoryRepository();
+    const r = await resolveScan(GOOD, repo, { fetcher: f });
+    expect(r.status).toBe("source_unavailable");
+    expect(await repo.listReports()).toEqual([]);
+  });
+});
+
+import { FileRepository } from "@/lib/data/repository";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+describe("Dateispeicher", () => {
+  it("gescannte Produkte überstehen einen Neustart, Demo-Daten werden nicht gespeichert", async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "zource-")), "db.json");
+    const a = new FileRepository(file);
+    const r = await resolveScan(GOOD, a, { fetcher: okFetch(offBody()), now: NOW });
+    expect(r.status).toBe("found_off");
+    const b = new FileRepository(file);
+    expect((await b.findByEan(GOOD))?.name).toBe("Test Gel");
+    expect(JSON.parse(fs.readFileSync(file, "utf8")).products.every((p: { source: string }) => p.source !== "demo")).toBe(true);
+    expect((await b.listProducts()).length).toBe(PRODUCTS.length + 1);
+  });
+});

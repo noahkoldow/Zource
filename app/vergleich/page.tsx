@@ -100,15 +100,15 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
 
       <section aria-labelledby="tab" className="overflow-x-auto border-b border-ink">
         <h2 id="tab" className="px-5 pt-5 text-3xl">Gesamt-Matrix</h2>
-        <p className="px-5 pb-3 text-xs">Alle Parameter der gewählten Produkte je Portion. „–“ = keine Angabe in der Quelle. Violett = eindeutiger Bestwert.</p>
+        <p className="px-5 pb-3 text-xs">Alle Parameter der gewählten Produkte je Portion. „–“ = keine Angabe in der Quelle. Violett = eindeutiger Bestwert. <span className="md:hidden">Tabelle seitlich wischen.</span></p>
         <table className="w-full text-sm num">
           <thead>
             <tr>
-              <th scope="col" className="px-5 py-3 text-left border-b border-ink">Je Portion</th>
-              {products.map((p) => <th key={p.id} scope="col" className="px-3 py-3 text-left border-b border-l border-ink serif text-2xl font-normal min-w-36">{p.name}</th>)}
+              <th scope="col" className="px-3 md:px-5 py-3 text-left border-b border-ink w-28 min-w-28 md:w-56 text-xs md:text-sm sticky left-0 bg-bone z-[1]">Je Portion</th>
+              {products.map((p) => <th key={p.id} scope="col" className="px-3 py-3 text-left border-b border-l border-ink serif text-2xl font-normal min-w-40 text-xl md:text-2xl align-top">{p.name}</th>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Foto</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Foto</th>
               {products.map((p) => (
                 <td key={p.id} className="px-3 py-2 border-b border-l border-ink">
                   {p.imageUrl
@@ -119,36 +119,37 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
               ))}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Marke</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Marke</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.brand}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Stärken</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Stärken</th>
               {products.map((p) => (
-                <td key={p.id} className="px-3 py-2 border-b border-l border-ink align-top text-xs">
-                  {adv.filter((a) => a.productId === p.id).map((a) => <div key={a.key} className="mb-1"><span className="best">{a.label}</span></div>) }
+                <td key={p.id} className="px-3 py-2 border-b border-l border-ink align-top text-xs min-w-40">
+                  {adv.filter((a) => a.productId === p.id).map((a) => <div key={a.key} className="mb-1.5 leading-snug"><span className="best box-decoration-clone">{a.label}</span></div>) }
+                  {!adv.some((a) => a.productId === p.id) && "–"}
                 </td>
               ))}
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Packungspreis</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Packungspreis</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink whitespace-nowrap">{prices[p.id] == null ? "–" : <>{fmt(prices[p.id], 2)} <span className="text-xs">€ · {priceSource[p.id] === "demo" ? "Demo" : "eigen"}</span></>}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Portionsgröße</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Portionsgröße</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink whitespace-nowrap">{fmt(p.servingSizeG)} <span className="text-xs">g</span></td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Portionen je Packung</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Portionen je Packung</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.servingsPerPack}</td>)}
             </tr>
             {rows.map(({ r, vals }) => {
               const bi = bestIndex(vals, r.better);
               return (
                 <tr key={r.key}>
-                  <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink whitespace-nowrap">{r.label}</th>
+                  <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top whitespace-nowrap">{r.label}</th>
                   {vals.map((v, i) => (
                     <td key={products[i].id} className="px-3 py-2 border-b border-l border-ink whitespace-nowrap">
                       <span className={i === bi ? "best" : ""}>{fmt(v, r.digits)}</span>{v != null && <span className="text-xs"> {r.unit}</span>}
@@ -158,27 +159,27 @@ export default async function Vergleich(props: PageProps<"/vergleich">) {
               );
             })}
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Vegan</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Vegan</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.vegan == null ? "–" : p.vegan ? "ja" : "nein"}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Süßungsmittel</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Süßungsmittel</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.sweeteners.length ? p.sweeteners.join(", ") : "keine"}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Herkunft der Zutaten</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Herkunft der Zutaten</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{p.ingredientOrigins.length ? p.ingredientOrigins.map((o) => `${o.ingredient}: ${o.origin}`).join("; ") : "keine Angabe"}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Datenvollständigkeit</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Datenvollständigkeit</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink">{Math.round(p.completeness * 100)} %{p.completeness < 0.75 && <span className="text-xs"> · unvollständig</span>}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-2 text-left font-normal border-b border-ink">Quelle · Stand</th>
+              <th scope="row" lang="de" className="px-3 md:px-5 py-2 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Quelle · Stand</th>
               {products.map((p) => <td key={p.id} className="px-3 py-2 border-b border-l border-ink text-xs">{p.source === "demo" ? "Demo (erfunden)" : p.source === "open_food_facts" ? "Open Food Facts (ODbL)" : p.source} · {p.updatedAt.slice(0, 10)}</td>)}
             </tr>
             <tr>
-              <th scope="row" className="px-5 py-3 text-left font-normal border-b border-ink">Merken · Kaufen</th>
+              <th scope="row" className="px-3 md:px-5 py-3 text-left font-normal border-b border-ink text-xs md:text-sm sticky left-0 bg-bone z-[1] w-28 min-w-28 md:w-56 overflow-hidden break-words hyphens-auto align-top">Merken · Kaufen</th>
               {products.map((p) => (
                 <td key={p.id} className="px-3 py-3 border-b border-l border-ink align-top">
                   <div className="flex flex-col gap-2 items-start">

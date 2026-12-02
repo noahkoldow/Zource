@@ -3,7 +3,7 @@ import Link from "next/link";
 export function Header() {
   return (
     <header className="border-b border-ink px-5 py-4 flex justify-between items-baseline">
-      <Link href="/" className="wordmark text-3xl">Zource</Link>
+      <Link href="/" className="wordmark text-3xl min-h-11 inline-flex items-center">Zource</Link>
       <Link href="/kategorien" className="min-h-11 inline-flex items-center underline underline-offset-4">Kategorien</Link>
     </header>
   );
@@ -19,6 +19,11 @@ export function FootBar() {
       <p className="px-5 py-3 text-xs">
         Produkte mit Quelle „Demo“ sind erfundene Beispieldaten. Gescannte Produkte stammen von Open Food Facts (ODbL).
         {" "}Links zu Händlern sind Werbung (Affiliate), sobald vorhanden.
+      </p>
+      <p className="px-5 pb-3 text-xs flex gap-5 flex-wrap">
+        <Link href="/impressum" className="min-h-11 inline-flex items-center underline underline-offset-4">Impressum</Link>
+        <Link href="/daten" className="min-h-11 inline-flex items-center underline underline-offset-4">Open Data</Link>
+        <Link href="/datenschutz" className="min-h-11 inline-flex items-center underline underline-offset-4">Datenschutz</Link>
       </p>
     </footer>
   );

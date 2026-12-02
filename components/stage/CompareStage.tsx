@@ -62,7 +62,7 @@ export function CompareStage({ products, children }: { products: StageProduct[];
   if (mode !== "3d") return <>{children}</>;
   return (
     <div className="shrink-0 block">
-    <div ref={wrap} className="relative h-[82svh] md:h-[88vh] border-b border-ink overflow-hidden">
+    <div ref={wrap} className="relative h-[68svh] md:h-[88vh] border-b border-ink overflow-hidden">
       <div className="absolute inset-0"><StageScene products={products} reveal={reveal} onHover={setHover} still={still} /></div>
       <div className="absolute top-0 left-0 right-0 px-5 pt-4 pointer-events-none flex items-start justify-between gap-4">
         <p className="serif text-4xl md:text-6xl leading-none" aria-live="polite">{still ? "Alle Werte" : STEPS[step].label}</p>

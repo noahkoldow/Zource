@@ -25,6 +25,7 @@ export function Scanner({ categories }: { categories: Cat[] }) {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [manual, setManual] = useState("");
   const [lastCode, setLastCode] = useState("");
+  const resultRef = useRef<HTMLElement>(null);
 
   const submit = useCallback(async (code: string, category?: string) => {
     if (busy.current) return;
@@ -32,6 +33,7 @@ export function Scanner({ categories }: { categories: Cat[] }) {
     try {
       const r = await fetch("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, category }) });
       setResult((await r.json()) as ScanResult);
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
     } catch {
       setResult({ status: "source_unavailable", code, message: "Keine Verbindung zum Server." });
     } finally { busy.current = false; setLoading(false); }
@@ -88,7 +90,7 @@ export function Scanner({ categories }: { categories: Cat[] }) {
   return (
     <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] flex-1">
       <section aria-label="Kamera" className="border-b md:border-b-0 md:border-r border-ink">
-        <div className="relative bg-ink text-bone aspect-[3/4] md:aspect-auto md:h-[min(70vh,640px)] overflow-hidden">
+        <div className="relative bg-ink text-bone aspect-[4/3] sm:aspect-[3/4] md:aspect-auto md:h-[min(70vh,640px)] overflow-hidden">
           <video ref={videoRef} playsInline muted className="absolute inset-0 w-full h-full object-cover" aria-label="Kamerabild" />
           <div aria-hidden className="absolute inset-[12%] border border-bone/70">
             {[["top-0 left-0", "border-t-4 border-l-4"], ["top-0 right-0", "border-t-4 border-r-4"], ["bottom-0 left-0", "border-b-4 border-l-4"], ["bottom-0 right-0", "border-b-4 border-r-4"]].map(([pos, b]) => (
@@ -119,7 +121,7 @@ export function Scanner({ categories }: { categories: Cat[] }) {
           </div>
         </form>
       </section>
-      <section aria-live="polite" aria-label="Ergebnis" className="min-h-48">
+      <section ref={resultRef} aria-live="polite" aria-label="Ergebnis" className="min-h-48 scroll-mt-2">
         {loading && <p className="p-5 num">Suche {lastCode} …</p>}
         {!loading && !result && <p className="p-5">Scanne einen Strichcode oder gib ihn ein. Zuerst wird die eigene Datenbank geprüft, dann Open Food Facts.</p>}
         {!loading && result && <ResultView result={result} categories={categories} onCategory={(c) => submit(lastCode, c)} onRetry={() => submit(lastCode)} />}
@@ -215,7 +217,7 @@ function ProductResult({ product: p, incomplete, missing, fromLocal }: { product
       <div className="p-5 flex flex-wrap gap-3">
         <button type="button" className="btn-primary" disabled={priceError} onClick={() => { addToWishlist(p.id, price); setSaved(true); }}>{saved ? "Gemerkt" : "Zur Merkliste"}</button>
         {saved && <Link href="/merkliste" className="btn-ghost inline-flex items-center">Merkliste öffnen</Link>}
-        <Link href={`/kategorie/${p.category}`} className="btn-ghost inline-flex items-center">Zur Kategorie</Link>
+        <Link href={`/kategorie/${p.category}?pre=${encodeURIComponent(p.id)}`} className="btn-ghost inline-flex items-center">Mit anderen vergleichen</Link>
       </div>
     </div>
   );

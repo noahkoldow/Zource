@@ -22,7 +22,7 @@ function Scene({ still, progress, photos }: { still: boolean; progress: React.Re
   const refs = useRef<(THREE.Group | null)[]>([]);
   const aspect = viewport.width / viewport.height;
   const narrow = aspect < 1;
-  const offX = narrow ? -0.4 : 1.6, offY = narrow ? -2.2 : 0, k = narrow ? 0.58 : 1;
+  const offX = narrow ? -0.4 : 1.6, offY = narrow ? -1.2 : 0, k = narrow ? 0.62 : 1;
   let photoIdx = 0;
   useFrame((state, dt) => {
     if (still) return;

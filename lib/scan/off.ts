@@ -23,9 +23,20 @@ export type OffProduct = {
 export type Fetcher = typeof fetch;
 
 export async function fetchOff(code: string, f: Fetcher = fetch): Promise<OffProduct | null> {
-  const res = await f(`${OFF_BASE}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`, {
-    headers: { "User-Agent": USER_AGENT },
-  });
+  const url = `${OFF_BASE}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
+  let res: Response | null = null;
+  // Zeitlimit 8 s; bei Überlast (429/5xx) genau ein weiterer Versuch.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await f(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(8000) });
+    } catch (e) {
+      if (attempt === 1) throw new Error(e instanceof Error && e.name === "TimeoutError" ? "Zeitüberschreitung bei Open Food Facts" : "Open Food Facts nicht erreichbar");
+      continue;
+    }
+    if (res.status !== 429 && res.status < 500) break;
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 600));
+  }
+  if (!res) throw new Error("Open Food Facts nicht erreichbar");
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`Open Food Facts antwortet mit ${res.status}`);
